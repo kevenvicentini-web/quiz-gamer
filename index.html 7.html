@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Quiz Gamer - 30 Desafios</title>
+
+<style>
+  :root {
+    --primary: #00c6ff;
+    --secondary: #0072ff;
+    --success: #2ecc71;
+    --error: #e74c3c;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    color: white;
+    text-align: center;
+    background-color: #111;
+    background-image: url("https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1600&q=80");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    transition: background 0.8s ease-in-out;
+  }
+
+  .overlay {
+    background: rgba(0,0,0,0.7);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 650px;
+    padding: 30px;
+    border-radius: 20px;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #333;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  #progress {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transition: width 0.3s;
+  }
+
+  .img-pergunta {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    border: 2px solid rgba(255,255,255,0.1);
+  }
+
+  h1 { font-size: 2.2em; margin-bottom: 10px; }
+  h2 { font-size: 1.4em; margin-bottom: 20px; min-height: 50px; }
+
+  .grid-opcoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  button {
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  button:hover:not(:disabled) {
+    background: rgba(255,255,255,0.2);
+    transform: translateY(-2px);
+  }
+
+  .btn-start {
+    background: linear-gradient(45deg, var(--primary), var(--secondary));
+    width: 100%;
+    font-size: 18px;
+  }
+
+  #quiz, #resultado { display: none; }
+
+  @media (max-width: 500px) {
+    .grid-opcoes { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="overlay">
+  <div class="container">
+    
+    <div id="inicio">
+      <h1>🎮 Elite Quiz Gamer</h1>
+      <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800" class="img-pergunta">
+      <p>Você consegue acertar as 30 perguntas sobre a história dos games?</p>
+      <button class="btn-start" onclick="iniciarQuiz()">INICIAR DESAFIO</button>
+    </div>
+
+    <div id="quiz">
+      <div class="progress-bar"><div id="progress"></div></div>
+      <img id="imagem-quiz" src="" class="img-pergunta">
+      <h2 id="pergunta"></h2>
+      <div id="opcoes" class="grid-opcoes"></div>
+    </div>
+
+    <div id="resultado">
+      <h1>Fim de Jogo!</h1>
+      <p id="pontuacao" style="font-size: 1.5em;"></p>
+      <p id="mensagem" style="font-size: 1.2em; color: var(--primary);"></p>
+      <button class="btn-start" onclick="location.reload()">TENTAR NOVAMENTE</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const perguntas = [
+  { p: "Em Skyrim, qual grito é usado para empurrar inimigos?", o: ["Yol Toor Shul", "Fus Ro Dah", "Feim Zii Gron", "Lok Vah Koor"], c: 1, img: "Imagens/Skyrim.avif" },
+  { p: "Quem é o protagonista de GTA San Andreas?", o: ["Tommy Vercetti", "Franklin Clinton", "Carl Johnson (CJ)", "Niko Bellic"], c: 2, img: "Imagens/sanandreas.jpg" },
+  { p: "Em GTA 5, qual desses personagens NÃO é um protagonista?", o: ["Michael", "Trevor", "Franklin", "Lester"], c: 3, img: "Imagens/gta5.png" },
+  { p: "Qual o nome do cientista protagonista de Half-Life?", o: ["Isaac Kleiner", "Gordon Freeman", "Barney Calhoun", "Eli Vance"], c: 1, img: "Imagens/halflife.webp" },
+  { p: "Qual o capitão icônico da série Call of Duty: Modern Warfare?", o: ["Capt. Price", "Capt. MacTavish", "Capt. Ghost", "Capt. Shepherd"], c: 0, img: "Imagens/callofduty.webp" },
+  { p: "Qual característica é marca registrada de Battlefield?", o: ["Pulos duplos", "Construção de casas", "Destruição de cenários", "Lutas em arenas"], c: 2, img: "Imagens/battlefield.avif" },
+  { p: "Qual o nome da cidade onde se passa Cyberpunk 2077?", o: ["Liberty City", "Night City", "Vice City", "San Andreas"], c: 1, img: "Imagens/Cyberpunk2077.jpg" },
+  { p: "Como é conhecido Geralt de Rívia em The Witcher 3?", o: ["O Lobo Branco", "O Caçador Negro", "O Leão de Cintra", "O Corvo Cinzento"], c: 0, img: "Imagens/thewitcher3.webp" },
+  { p: "Em The Last of Us, qual o nome da filha de Joel?", o: ["Ellie", "Abby", "Sarah", "Riley"], c: 2, img: "Imagens/thelastofus.jpg" },
+  { p: "Qual o nome da princesa em The Legend of Zelda?", o: ["Link", "Zelda", "Epona", "Midna"], c: 1, img: "Imagens/zelda.avif" },
+  { p: "Quem é o Deus da Guerra em God of War?", o: ["Zeus", "Ares", "Kratos", "Baldur"], c: 2, img: "Imagens/godofwar.webp" },
+  { p: "Qual o nome do mundo onde se passa RuneScape?", o: ["Azeroth", "Gielinor", "Tamriel", "Hyrule"], c: 1, img: "Imagens/runescape.jpg" },
+  { p: "Como os jogadores descem no mapa de Fortnite?", o: ["De paraquedas", "De helicóptero", "De Ônibus de Batalha", "De canhão"], c: 2, img: "Imagens/fortnite.jpg" },
+  { p: "No CS2, qual o objetivo principal dos Terroristas no mapa Dust 2?", o: ["Resgatar reféns", "Plantar a bomba", "Roubar bandeira", "Escapar da prisão"], c: 1, img: "Imagens/cs2.jpg" },
+  { p: "Qual o material mais forte em Minecraft?", o: ["Diamante", "Ferro", "Netherita", "Ouro"], c: 2, img: "Imagens/minecraft.jpg" },
+  { p: "Qual o nome da máscara que ajuda Crash Bandicoot?", o: ["Uka Uka", "Aku Aku", "Oka Oka", "Ika Ika"], c: 1, img: "Imagens/crash.jpg" },
+  { p: "Em 'It Takes Two', os protagonistas são transformados em quê?", o: ["Bonecos", "Animais", "Fantasmas", "Gigantes"], c: 0, img: "Imagens/ittaketwo.jpg" },
+  { p: "Como são chamados os guerreiros que controlamos em Warframe?", o: ["Jedis", "Tenno", "Spartans", "Guardians"], c: 1, img: "Imagens/warframe.png" },
+  { p: "Qual o nome do mascote da Vault-Tec em Fallout 4?", o: ["Pip-Boy", "Vault-Boy", "Nuka-Cola", "Dogmeat"], c: 1, img: "Imagens/fallout4.webp" },
+  { p: "Em Resident Evil 4, quem Leon deve resgatar?", o: ["Ada Wong", "Claire Redfield", "Ashley Graham", "Jill Valentine"], c: 2, img: "Imagens/residentevil4.avif" },
+  { p: "Onde se passa a maior parte de Resident Evil 2?", o: ["Mansão Spencer", "Delegacia de Raccoon City", "Vila na Espanha", "Navio Queen Zenobia"], c: 1, img: "Imagens/residentevil2.jpg" },
+  { p: "Qual empresa é a grande vilã na lore de Resident Evil?", o: ["Abstergo", "Aperture Science", "Umbrella Corporation", "Weyland-Yutani"], c: 2, img: "Imagens/residentevil.jpg" },
+  { p: "Qual o nome da inteligência artificial de Halo?", o: ["Siri", "Cortana", "Alexa", "Glados"], c: 1, img: "Imagens/halo.jpg" },
+  { p: "Qual arma icônica tem uma motosserra em Gears of War?", o: ["Hammer of Dawn", "Lancer", "Gnasher", "Longshot"], c: 1, img: "Imagens/gearsofwar.jpg" },
+  { p: "Como são chamados os jogadores em Elden Ring?", o: ["Hollow", "Ashen One", "Tarnished (Maculados)", "Hunter"], c: 2, img: "Imagens/eldenring.jpg" },
+  { p: "Qual o nome da criatura mais famosa de Silent Hill?", o: ["Nemesis", "Pyramid Head", "Clicker", "Slender Man"], c: 1, img: "Imagens/silenthill.png" },
+  { p: "Qual o nome real de Solid Snake em Metal Gear Solid?", o: ["John", "David", "Jack", "Sam"], c: 1, img: "Imagens/metalgearssolid.jpg" },
+  { p: "Qual o nome do protagonista de Dead Space?", o: ["Isaac Clarke", "Chris Redfield", "Jim Raynor", "Doom Slayer"], c: 0, img: "Imagens/deadspace.jpg" },
+  { p: "Em Dark Souls, o que você acende para salvar o jogo?", o: ["Lareira", "Tocha", "Bonfire (Fogueira)", "Vela"], c: 2, img: "Imagens/darksouls.jpg" },
+  { p: "Quem é o protagonista de Red Dead Redemption 2?", o: ["John Marston", "Arthur Morgan", "Dutch van der Linde", "Bill Williamson"], c: 1, img: "Imagens/reddead.jpg" }
+];
+
+let atual = 0;
+let pontos = 0;
+
+function iniciarQuiz() {
+  document.getElementById("inicio").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  carregarPergunta();
+}
+
+function carregarPergunta() {
+  const q = perguntas[atual];
+  
+  // Atualiza Barra de Progresso
+  const progresso = ((atual) / perguntas.length) * 100;
+  document.getElementById("progress").style.width = progresso + "%";
+
+  // Atualiza Imagens e Texto
+  document.body.style.backgroundImage = `url('${q.img}')`;
+  document.getElementById("imagem-quiz").src = q.img;
+  document.getElementById("pergunta").innerText = q.p;
+
+  const opcoesDiv = document.getElementById("opcoes");
+  opcoesDiv.innerHTML = "";
+
+  q.o.forEach((opt, index) => {
+    const btn = document.createElement("button");
+    btn.innerText = opt;
+    btn.onclick = () => verificar(index);
+    opcoesDiv.appendChild(btn);
+  });
+}
+
+function verificar(escolha) {
+  const botoes = document.querySelectorAll("#opcoes button");
+  const correta = perguntas[atual].c;
+
+  botoes.forEach((b, i) => {
+    b.disabled = true;
+    if(i === correta) b.style.background = "var(--success)";
+    else if(i === escolha) b.style.background = "var(--error)";
+  });
+
+  if(escolha === correta) pontos++;
+
+  setTimeout(() => {
+    atual++;
+    if(atual < perguntas.length) carregarPergunta();
+    else mostrarResultado();
+  }, 1000);
+}
+
+function mostrarResultado() {
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("resultado").style.display = "block";
+  document.body.style.backgroundImage = "url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200')";
+
+  document.getElementById("pontuacao").innerText = `Você acertou ${pontos} de ${perguntas.length}!`;
+  
+  let msg = "";
+  if(pontos < 10) msg = "Nível: Bronze 🥉 - Precisa estudar mais a história dos games!";
+  else if(pontos < 20) msg = "Nível: Prata 🥈 - Você conhece bem o mundo gamer!";
+  else if(pontos < 30) msg = "Nível: Ouro 🥇 - Um verdadeiro veterano!";
+  else msg = "Nível: PLATINA 🏆 - VOCÊ É UMA LENDA DOS GAMES!";
+  
+  document.getElementById("mensagem").innerText = msg;
+}
+</script>
+
+</body>
+</html>
